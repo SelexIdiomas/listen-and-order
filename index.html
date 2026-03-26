@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Listening Activity</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  text-align: center;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.image-pool, .slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.image {
+  width: 100px;
+  margin: 10px;
+  cursor: grab;
+  border-radius: 10px;
+}
+
+.slot {
+  width: 100px;
+  height: 100px;
+  border: 2px dashed #ccc;
+  margin: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.correct {
+  border: 3px solid green;
+}
+
+.incorrect {
+  border: 3px solid red;
+}
+
+.buttons button {
+  margin: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <p>Listen to the audio and arrange the images in the correct order.</p>
+
+  <audio controls>
+    <source src="audio/Module 4 - Audio.mp3" type="audio/mpeg">
+  </audio>
+
+  <h2>Images</h2>
+  <div id="image-pool" class="image-pool"></div>
+
+  <h2>Order</h2>
+  <div id="slots" class="slots"></div>
+
+  <div class="buttons">
+    <button onclick="checkAnswer()">Check answers</button>
+    <button onclick="resetActivity()">Reset</button>
+  </div>
+
+  <p id="result"></p>
+</div>
+
+<script>
+const images = [
+  { id: 1, src: "images/img1.png" },
+  { id: 2, src: "images/img2.png" },
+  { id: 3, src: "images/img3.png" },
+  { id: 4, src: "images/img4.png" },
+  { id: 5, src: "images/img5.png" },
+  { id: 6, src: "images/img6.png" },
+  { id: 7, src: "images/img7.png" },
+  { id: 8, src: "images/img8.png" },
+  { id: 9, src: "images/img9.png" },
+  { id: 10, src: "images/img10.png" }
+];
+
+const correctOrder = [1,2,3,4,5,6,7,8,9,10];
+
+let draggedItem = null;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function createImages() {
+  const pool = document.getElementById("image-pool");
+  pool.innerHTML = "";
+
+  shuffle(images).forEach(img => {
+    const element = document.createElement("img");
+    element.src = img.src;
+    element.classList.add("image");
+    element.draggable = true;
+    element.dataset.id = img.id;
+
+    element.addEventListener("dragstart", () => {
+      draggedItem = element;
+    });
+
+    pool.appendChild(element);
+  });
+}
+
+function createSlots() {
+  const container = document.getElementById("slots");
+  container.innerHTML = "";
+
+  for (let i = 0; i < 10; i++) {
+    const slot = document.createElement("div");
+    slot.classList.add("slot");
+    slot.dataset.index = i;
+
+    slot.addEventListener("dragover", (e) => e.preventDefault());
+
+    slot.addEventListener("drop", () => {
+      if (draggedItem) {
+        if (slot.firstChild) {
+          document.getElementById("image-pool").appendChild(slot.firstChild);
+        }
+        slot.appendChild(draggedItem);
+      }
+    });
+
+    container.appendChild(slot);
+  }
+}
+
+function checkAnswer() {
+  const slots = document.querySelectorAll(".slot");
+  let score = 0;
+
+  slots.forEach((slot, index) => {
+    slot.classList.remove("correct", "incorrect");
+
+    if (slot.firstChild) {
+      const id = parseInt(slot.firstChild.dataset.id);
+
+      if (id === correctOrder[index]) {
+        slot.classList.add("correct");
+        score++;
+      } else {
+        slot.classList.add("incorrect");
+      }
+    }
+  });
+
+  document.getElementById("result").innerText = "Score: " + score + "/10";
+}
+
+function resetActivity() {
+  createImages();
+  createSlots();
+  document.getElementById("result").innerText = "";
+}
+
+createImages();
+createSlots();
+</script>
+
+</body>
+</html>
