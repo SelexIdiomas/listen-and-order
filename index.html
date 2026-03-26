@@ -2,179 +2,145 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Listening Activity</title>
-
+<title>Listen and Put the Images in Order</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f6f8;
-  text-align: center;
-}
-
-.container {
-  max-width: 900px;
-  margin: auto;
-}
-
-.image-pool, .slots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: 20px 0;
-}
-
-.image {
-  width: 100px;
-  margin: 10px;
-  cursor: grab;
-  border-radius: 10px;
-}
-
-.slot {
-  width: 100px;
-  height: 100px;
-  border: 2px dashed #ccc;
-  margin: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-}
-
-.correct {
-  border: 3px solid green;
-}
-
-.incorrect {
-  border: 3px solid red;
-}
-
-.buttons button {
-  margin: 10px;
-  padding: 10px 20px;
-  cursor: pointer;
-}
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+    h2 {
+        margin-bottom: 10px;
+    }
+    #images-container, #dropzone {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    .image-box {
+        width: 180px;
+        border: 2px dashed #aaa;
+        padding: 5px;
+        cursor: grab;
+        background: #f9f9f9;
+    }
+    .image-box img {
+        width: 100%;
+        height: auto;
+    }
+    .drop-slot {
+        width: 180px;
+        height: 120px;
+        border: 2px solid #66a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #eef;
+        font-weight: bold;
+        font-size: 20px;
+    }
+    #results {
+        font-size: 20px;
+        margin-top: 15px;
+        font-weight: bold;
+    }
 </style>
-
 </head>
 <body>
 
-<div class="container">
-  <p>Listen to the audio and arrange the images in the correct order.</p>
+<h2>Listen and put the images in the correct order</h2>
 
-  <audio controls>
-    <source src="audio/Module 4 - Audio.mp3" type="audio/mpeg">
-  </audio>
+<!-- ✅ AUDIO -->
+<audio controls>
+  <source src="https://drive.google.com/uc?export=download&id=1Z6fBdbaDCI-FBULiNrVqAUHrNQaAt1Q3" type="audio/mp3">
+  Your browser does not support the audio element.
+</audio>
 
-  <h2>Images</h2>
-  <div id="image-pool" class="image-pool"></div>
+<h3>Drag the images into the correct order:</h3>
 
-  <h2>Order</h2>
-  <div id="slots" class="slots"></div>
+<!-- ✅ IMÁGENES MEZCLADAS -->
+<div id="images-container"></div>
 
-  <div class="buttons">
-    <button onclick="checkAnswer()">Check answers</button>
-    <button onclick="resetActivity()">Reset</button>
-  </div>
+<h3>Correct order (1 to 10):</h3>
+<div id="dropzone"></div>
 
-  <p id="result"></p>
-</div>
+<button onclick="checkOrder()">Check Answers</button>
+
+<div id="results"></div>
 
 <script>
-const images = [
-  { id: 1, src: "images/img1.png" },
-  { id: 2, src: "images/img2.png" },
-  { id: 3, src: "images/img3.png" },
-  { id: 4, src: "images/img4.png" },
-  { id: 5, src: "images/img5.png" },
-  { id: 6, src: "images/img6.png" },
-  { id: 7, src: "images/img7.png" },
-  { id: 8, src: "images/img8.png" },
-  { id: 9, src: "images/img9.png" },
-  { id: 10, src: "images/img10.png" }
-];
+    // ✅ Lista de imágenes EN EL ORDEN CORRECTO
+    const correctOrder = [
+        "img1.png",
+        "img2.png",
+        "img3.png",
+        "img4.png",
+        "img5.png",
+        "img6.png",
+        "img7.png",
+        "img8.png",
+        "img9.png",
+        "img10.png"
+    ];
 
-const correctOrder = [1,2,3,4,5,6,7,8,9,10];
+    // ✅ Mezclar imágenes
+    const shuffled = [...correctOrder].sort(() => Math.random() - 0.5);
 
-let draggedItem = null;
-
-function shuffle(array) {
-  return array.sort(() => Math.random() - 0.5);
-}
-
-function createImages() {
-  const pool = document.getElementById("image-pool");
-  pool.innerHTML = "";
-
-  shuffle(images).forEach(img => {
-    const element = document.createElement("img");
-    element.src = img.src;
-    element.classList.add("image");
-    element.draggable = true;
-    element.dataset.id = img.id;
-
-    element.addEventListener("dragstart", () => {
-      draggedItem = element;
+    // ✅ Cargar imágenes mezcladas
+    const container = document.getElementById("images-container");
+    shuffled.forEach(img => {
+        const div = document.createElement("div");
+        div.classList.add("image-box");
+        div.draggable = true;
+        div.id = img;
+        div.innerHTML = `<img src="${img}">`;
+        div.addEventListener("dragstart", dragStart);
+        container.appendChild(div);
     });
 
-    pool.appendChild(element);
-  });
-}
-
-function createSlots() {
-  const container = document.getElementById("slots");
-  container.innerHTML = "";
-
-  for (let i = 0; i < 10; i++) {
-    const slot = document.createElement("div");
-    slot.classList.add("slot");
-    slot.dataset.index = i;
-
-    slot.addEventListener("dragover", (e) => e.preventDefault());
-
-    slot.addEventListener("drop", () => {
-      if (draggedItem) {
-        if (slot.firstChild) {
-          document.getElementById("image-pool").appendChild(slot.firstChild);
-        }
-        slot.appendChild(draggedItem);
-      }
-    });
-
-    container.appendChild(slot);
-  }
-}
-
-function checkAnswer() {
-  const slots = document.querySelectorAll(".slot");
-  let score = 0;
-
-  slots.forEach((slot, index) => {
-    slot.classList.remove("correct", "incorrect");
-
-    if (slot.firstChild) {
-      const id = parseInt(slot.firstChild.dataset.id);
-
-      if (id === correctOrder[index]) {
-        slot.classList.add("correct");
-        score++;
-      } else {
-        slot.classList.add("incorrect");
-      }
+    // ✅ Crear slots numerados
+    const dropzone = document.getElementById("dropzone");
+    for (let i = 0; i < 10; i++) {
+        const slot = document.createElement("div");
+        slot.classList.add("drop-slot");
+        slot.dataset.index = i;
+        slot.textContent = i + 1;
+        slot.addEventListener("dragover", dragOver);
+        slot.addEventListener("drop", dropItem);
+        dropzone.appendChild(slot);
     }
-  });
 
-  document.getElementById("result").innerText = "Score: " + score + "/10";
-}
+    // ✅ Drag & Drop
+    let dragged;
 
-function resetActivity() {
-  createImages();
-  createSlots();
-  document.getElementById("result").innerText = "";
-}
+    function dragStart(event) {
+        dragged = event.target;
+    }
 
-createImages();
-createSlots();
+    function dragOver(event) {
+        event.preventDefault();
+    }
+
+    function dropItem(event) {
+        event.preventDefault();
+        if (event.target.classList.contains("drop-slot")) {
+            event.target.innerHTML = "";
+            event.target.appendChild(dragged);
+        }
+    }
+
+    // ✅ Verificar respuestas
+    function checkOrder() {
+        let score = 0;
+        document.querySelectorAll(".drop-slot").forEach((slot, index) => {
+            if (slot.firstChild && slot.firstChild.id === correctOrder[index]) {
+                score++;
+            }
+        });
+
+        document.getElementById("results").textContent =
+            `You got ${score} out of 10 correct.`;
+    }
 </script>
 
 </body>
